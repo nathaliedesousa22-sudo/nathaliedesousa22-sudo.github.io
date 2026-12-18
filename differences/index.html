@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trouve les différences – Le monde magique</title>
+<meta name="claude:search" content="Jeu des différences pour enfants de 4 à 8 ans, en scènes de jouets miniatures. On choisit un monde (princesses, licornes, dragons, fées, sirènes), puis on touche les différences sur la deuxième image : une pastille jaune fluo s’allume, un compteur avance et des confettis saluent la victoire.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Fredoka,system-ui,sans-serif;background:#F6EEFF;color:#5C2496;min-height:100vh;transition:background .3s}
+h1,h2,.big{font-family:'Lilita One',Fredoka,sans-serif;font-weight:400;margin:0}
+.ecran{display:none;padding:14px max(14px,env(safe-area-inset-left)) 24px;max-width:900px;margin:0 auto}
+.ecran.on{display:block}
+#mdp h1{font-size:34px;text-align:center;margin-top:8vh}
+.carte{background:#fff;border-radius:22px;padding:22px;margin:20px auto;max-width:460px;box-shadow:0 6px 0 #0001;text-align:center}
+input{font:inherit;font-size:22px;padding:12px;border:3px solid #9650E6;border-radius:14px;width:100%;text-align:center;margin:12px 0}
+button{font:inherit;font-weight:700;font-size:19px;border:0;border-radius:999px;padding:12px 22px;color:#fff;background:#FF40A0;cursor:pointer;min-height:48px;box-shadow:0 4px 0 #0002}
+button:active{transform:translateY(2px);box-shadow:none}
+.err{color:#d0103a;min-height:24px}
+.titre{text-align:center;margin:10px 0 18px}
+.titre h1{font-size:36px;color:#5C2496}
+.arc{font-size:42px;letter-spacing:1px}
+.chaps{display:grid;gap:14px}
+.chap{display:flex;align-items:center;gap:14px;border-radius:22px;padding:12px;color:#fff;cursor:pointer;box-shadow:0 5px 0 #0002}
+.chap img{width:120px;border-radius:14px;border:3px solid #fff}
+.chap h2{font-size:24px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.vign{background:#fff;border-radius:16px;padding:6px;cursor:pointer;text-align:center;color:#5C2496;font-weight:700;font-size:15px}
+.vign img{width:100%;border-radius:12px;display:block;margin-bottom:4px}
+.vign .ok{color:#3CA85A}
+.barre{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;margin-bottom:10px}
+.barre button{background:#fff3;padding:8px 16px;font-size:17px;min-height:44px}
+.compteur{font-family:'Lilita One';font-size:28px;color:#fff;text-shadow:0 2px 0 #0003}
+.nomjeu{color:#fff;text-align:center;font-weight:700;font-size:18px;margin:-4px 0 8px}
+.img{position:relative;border-radius:16px;overflow:hidden;border:4px solid #fff;margin-bottom:10px;background:#fff}
+.img img{width:100%;display:block}
+.img.b{cursor:pointer}
+.past{position:absolute;border-radius:50%;border:5px solid #E8FF00;background:#E8FF0055;box-shadow:0 0 12px #E8FF00, inset 0 0 8px #E8FF00;transform:translate(-50%,-50%) scale(0);animation:pop .35s forwards;pointer-events:none}
+@keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
+.indice{position:absolute;border-radius:50%;border:5px dashed #fff;transform:translate(-50%,-50%);animation:clig .5s 6 alternate;pointer-events:none}
+@keyframes clig{from{opacity:1}to{opacity:.1}}
+.bas{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.bas button{background:#fff;color:#5C2496}
+#bravo{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:9}
+#bravo.on{display:flex}
+#bravo .carte h1{font-size:56px;color:#FF40A0}
+#bravo .bas button{background:#FF40A0;color:#fff}
+.conf{position:fixed;top:-20px;width:12px;height:18px;z-index:10;animation:tombe linear forwards;pointer-events:none}
+@keyframes tombe{to{transform:translateY(110vh) rotate(720deg)}}
+@media (orientation:landscape) and (min-width:820px){.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+@media (prefers-reduced-motion:reduce){.past,.indice,.conf{animation:none}.past{transform:translate(-50%,-50%)}}
+</style></head><body>
+
+<section id="mdp" class="ecran">
+ <h1>Trouve les différences<br>Le monde magique</h1>
+ <div class="carte">
+  <p style="font-size:19px">Pour jouer, ouvre ton livre au <b>chapitre 1</b>.<br><b>Quel est le dernier mot de son titre&nbsp;?</b></p>
+  <form id="fmdp"><input id="rep" autocomplete="off" autocapitalize="off" placeholder="Écris le mot ici"><div class="err" id="err"></div><button>Jouer</button></form>
+ </div>
+</section>
+
+<section id="menu" class="ecran">
+ <div class="titre"><h1>Trouve les</h1><div class="arc big" id="arc"></div><p>Choisis ton monde magique</p></div>
+ <div class="chaps" id="chaps"></div>
+</section>
+
+<section id="liste" class="ecran">
+ <div class="barre"><button onclick="voir('menu')">← Menu</button><h2 id="lt" style="font-size:24px;text-align:right"></h2></div>
+ <div class="grille" id="grille"></div>
+</section>
+
+<section id="jeu" class="ecran">
+ <div class="barre"><button id="retour">← Jeux</button><div class="compteur" id="cpt"></div><span style="display:flex;gap:6px"><button id="bson" aria-label="Couper ou remettre le son">🔊</button><button id="bind">Indice</button></span></div>
+ <div class="nomjeu" id="nom"></div>
+ <div class="duo"><div class="img b" id="za"><img id="ia" alt="Image de départ"></div><div class="img b" id="zb"><img id="ib" alt="Image à comparer"></div></div>
+ <div class="bas"><button id="brej">Rejouer</button><button id="bsuiv">Jeu suivant →</button></div>
+</section>
+
+<div id="bravo"><div class="carte"><h1>Bravo !</h1><p style="font-size:20px">Tu as trouvé toutes les différences&nbsp;!</p><div class="bas"><button id="b2rej">Rejouer</button><button id="b2suiv">Jeu suivant →</button></div></div></div>
+
+<script>
+{
+const D=[{"nom": "Le château des princesses", "col": "#E8508F", "jeux": [{"num": 1, "titre": "Le carrosse", "c": [[0.5784, 0.0697, 0.0248], [0.3474, 0.0932, 0.0384], [0.4818, 0.2788, 0.0481], [0.3564, 0.4424, 0.0815], [0.1363, 0.6363, 0.0532]]}, {"num": 2, "titre": "La chambre de la princesse", "c": [[0.0664, 0.3968, 0.0594], [0.3428, 0.4831, 0.0474], [0.7849, 0.539, 0.0481], [0.6141, 0.6756, 0.0272], [0.606, 0.864, 0.0357]]}, {"num": 3, "titre": "Le goûter royal", "c": [[0.3936, 0.1677, 0.033], [0.3137, 0.1822, 0.0342], [0.1875, 0.2312, 0.0419], [0.9592, 0.3685, 0.0707], [0.6875, 0.6404, 0.1168]]}, {"num": 4, "titre": "La salle du trône", "c": [[0.1576, 0.4003, 0.0322], [0.4173, 0.4375, 0.0365], [0.3502, 0.5169, 0.0594], [0.79, 0.521, 0.0237], [0.1654, 0.7688, 0.066], [0.8727, 0.7378, 0.0307]]}, {"num": 5, "titre": "La garde-robe", "c": [[0.7601, 0.3651, 0.0338], [0.3529, 0.403, 0.045], [0.3482, 0.501, 0.0423], [0.9262, 0.668, 0.0377], [0.4022, 0.7364, 0.0745], [0.8874, 0.8206, 0.026]]}, {"num": 6, "titre": "La cuisine du château", "c": [[0.4911, 0.0759, 0.0349], [0.2911, 0.4348, 0.0738], [0.8482, 0.5314, 0.0349], [0.8113, 0.7937, 0.0427], [0.8967, 0.7729, 0.0388], [0.2019, 0.9041, 0.0505]]}, {"num": 7, "titre": "La fête du château", "c": [[0.903, 0.3333, 0.0481], [0.3381, 0.4893, 0.0241], [0.2329, 0.5818, 0.0373], [0.4915, 0.6025, 0.0338], [0.7857, 0.7405, 0.0827], [0.5318, 0.7115, 0.0388], [0.4701, 0.7405, 0.0283]]}, {"num": 8, "titre": "Le pique-nique", "c": [[0.2147, 0.2422, 0.0357], [0.2834, 0.2981, 0.026], [0.3253, 0.3996, 0.0248], [0.6572, 0.6177, 0.0532], [0.903, 0.6446, 0.0435], [0.356, 0.8226, 0.078], [0.2418, 0.8295, 0.0423]]}, {"num": 9, "titre": "Le grand bal", "c": [[0.4988, 0.1035, 0.0738], [0.2601, 0.207, 0.0291], [0.2484, 0.4141, 0.0388], [0.5881, 0.3727, 0.0272], [0.427, 0.4417, 0.0369], [0.8075, 0.49, 0.0543], [0.7667, 0.4417, 0.033], [0.955, 0.5383, 0.0427], [0.1203, 0.7315, 0.0543], [0.1863, 0.6694, 0.0349]]}, {"num": 10, "titre": "Le jardin du château", "c": [[0.4977, 0.1063, 0.0326], [0.9002, 0.2512, 0.0384], [0.4705, 0.4741, 0.0621], [0.1957, 0.4424, 0.0392], [0.6821, 0.461, 0.0291], [0.4235, 0.51, 0.0536], [0.0769, 0.5128, 0.0481], [0.4771, 0.5714, 0.0493], [0.7632, 0.7716, 0.118], [0.0881, 0.8302, 0.0707], [0.5928, 0.9275, 0.0474]]}]}, {"nom": "Licornes et arcs-en-ciel", "col": "#9650E6", "jeux": [{"num": 11, "titre": "La prairie des licornes", "c": [[0.953, 0.5003, 0.0283], [0.5035, 0.528, 0.0423], [0.3781, 0.7992, 0.0384], [0.0512, 0.8516, 0.0536], [0.217, 0.8454, 0.0276], [0.394, 0.9386, 0.0334]]}, {"num": 12, "titre": "La boulangerie", "c": [[0.5435, 0.3299, 0.0318], [0.8746, 0.4748, 0.0462], [0.7826, 0.4541, 0.0345], [0.3335, 0.6322, 0.0241], [0.2399, 0.6936, 0.0474], [0.1312, 0.7274, 0.0582]]}, {"num": 13, "titre": "L'écurie", "c": [[0.8734, 0.3589, 0.0582], [0.6599, 0.3589, 0.0543], [0.0466, 0.8075, 0.0369], [0.1825, 0.7315, 0.0388], [0.4852, 0.911, 0.0582], [0.5978, 0.8489, 0.033]]}, {"num": 14, "titre": "Le château dans les nuages", "c": [[0.3789, 0.0649, 0.0334], [0.2263, 0.1477, 0.0419], [0.7061, 0.185, 0.0637], [0.2814, 0.3347, 0.0408], [0.3901, 0.3223, 0.0221], [0.4344, 0.3223, 0.0221], [0.4169, 0.6729, 0.0481]]}, {"num": 15, "titre": "Le marché aux bonbons", "c": [[0.8137, 0.3568, 0.0668], [0.2155, 0.3975, 0.0392], [0.6603, 0.421, 0.0283], [0.5675, 0.51, 0.0307], [0.507, 0.6004, 0.0373], [0.566, 0.6881, 0.045], [0.3183, 0.9282, 0.0283]]}, {"num": 16, "titre": "La nuit des licornes", "c": [[0.5598, 0.3513, 0.026], [0.1999, 0.4859, 0.0703], [0.408, 0.5293, 0.0392], [0.2578, 0.6301, 0.033], [0.0722, 0.668, 0.0493], [0.6343, 0.6356, 0.0345], [0.3758, 0.9124, 0.0454]]}, {"num": 17, "titre": "Le spectacle", "c": [[0.0505, 0.4113, 0.0369], [0.9488, 0.412, 0.0369], [0.7609, 0.5072, 0.0637], [0.6405, 0.5569, 0.0485], [0.8315, 0.5756, 0.0287], [0.0978, 0.7819, 0.0543], [0.2915, 0.7861, 0.045], [0.9596, 0.8661, 0.0551]]}, {"num": 18, "titre": "Le bain des licornes", "c": [[0.6541, 0.176, 0.0656], [0.1467, 0.3216, 0.0493], [0.2275, 0.4458, 0.0714], [0.099, 0.657, 0.0485], [0.8191, 0.8675, 0.1079], [0.5625, 0.8316, 0.0322], [0.4181, 0.8709, 0.0497], [0.7209, 0.8592, 0.0237]]}, {"num": 19, "titre": "Le manège", "c": [[0.1863, 0.1242, 0.0466], [0.528, 0.1173, 0.0272], [0.8346, 0.1725, 0.0466], [0.0621, 0.5176, 0.0466], [0.6658, 0.5314, 0.0349], [0.7531, 0.5866, 0.0272], [0.7997, 0.6694, 0.0427], [0.4736, 0.5659, 0.0349], [0.7415, 0.4141, 0.0427]]}, {"num": 20, "titre": "La course des licornes", "c": [[0.5016, 0.1787, 0.0408], [0.6533, 0.2133, 0.0342], [0.5928, 0.2712, 0.0582], [0.2624, 0.4417, 0.0936], [0.9375, 0.3395, 0.0353], [0.5062, 0.3892, 0.0474], [0.7919, 0.3244, 0.0369], [0.8502, 0.421, 0.0311], [0.9239, 0.6625, 0.066], [0.8637, 0.528, 0.0272]]}]}, {"nom": "Dragons et chevaliers", "col": "#E07B1E", "jeux": [{"num": 21, "titre": "L'école des chevaliers", "c": [[0.8595, 0.2277, 0.0435], [0.4239, 0.2567, 0.0345], [0.0555, 0.4914, 0.0349], [0.1421, 0.5542, 0.0578], [0.5179, 0.6749, 0.0532], [0.1665, 0.7764, 0.0443], [0.3024, 0.9068, 0.0373]]}, {"num": 22, "titre": "Le nid des bébés dragons", "c": [[0.7364, 0.1504, 0.0509], [0.1176, 0.283, 0.0501], [0.552, 0.2388, 0.0314], [0.5741, 0.2995, 0.0481], [0.6339, 0.5859, 0.052], [0.0722, 0.5604, 0.0415], [0.231, 0.8847, 0.0804]]}, {"num": 23, "titre": "La forge", "c": [[0.2958, 0.2409, 0.0734], [0.5132, 0.2174, 0.0575], [0.9088, 0.5618, 0.0784], [0.1518, 0.579, 0.0377], [0.6615, 0.6749, 0.0831], [0.0683, 0.6812, 0.0446], [0.1545, 0.7129, 0.0206]]}, {"num": 24, "titre": "La grotte du dragon", "c": [[0.8323, 0.2305, 0.0807], [0.1879, 0.4244, 0.0571], [0.2814, 0.4845, 0.0509], [0.2698, 0.6632, 0.0839], [0.5757, 0.6536, 0.0443], [0.3125, 0.8302, 0.1068], [0.7329, 0.9199, 0.0357]]}, {"num": 25, "titre": "Le tournoi", "c": [[0.4569, 0.1201, 0.0714], [0.8342, 0.1815, 0.0408], [0.2764, 0.2429, 0.0287], [0.9282, 0.4403, 0.0974], [0.1661, 0.3865, 0.0318], [0.5644, 0.7543, 0.0792], [0.6708, 0.7861, 0.0268]]}, {"num": 26, "titre": "Le dragon au marché", "c": [[0.7302, 0.1511, 0.2232], [0.3047, 0.2202, 0.0481], [0.3377, 0.4065, 0.0377], [0.5074, 0.4231, 0.0318], [0.2376, 0.5549, 0.038], [0.6114, 0.6791, 0.0536], [0.1087, 0.6957, 0.0505]]}, {"num": 27, "titre": "Le pont du dragon", "c": [[0.2989, 0.2098, 0.033], [0.5947, 0.1884, 0.0221], [0.0784, 0.2395, 0.038], [0.9313, 0.5266, 0.0431], [0.2845, 0.5245, 0.0345], [0.5264, 0.8282, 0.054], [0.6949, 0.8696, 0.066], [0.2873, 0.1725, 0.0388]]}, {"num": 28, "titre": "La bibliothèque du magicien", "c": [[0.7275, 0.1732, 0.0497], [0.5613, 0.3209, 0.0854], [0.0567, 0.5397, 0.1964], [0.2566, 0.4465, 0.0555], [0.8971, 0.5887, 0.1099], [0.4185, 0.5769, 0.0349], [0.401, 0.6197, 0.0276], [0.6541, 0.8785, 0.0986]]}, {"num": 29, "titre": "Le vol des dragons", "c": [[0.5357, 0.1449, 0.0345], [0.6134, 0.305, 0.0287], [0.9604, 0.3478, 0.0524], [0.038, 0.3492, 0.0516], [0.4158, 0.3796, 0.0291], [0.3082, 0.6094, 0.0245], [0.37, 0.7198, 0.0889], [0.835, 0.804, 0.0322], [0.5994, 0.9206, 0.0493], [0.4266, 0.9262, 0.0439]]}, {"num": 30, "titre": "La grande fête du village", "c": [[0.4523, 0.0897, 0.0404], [0.2966, 0.1877, 0.0679], [0.6537, 0.2429, 0.0272], [0.4099, 0.3064, 0.0369], [0.5559, 0.3161, 0.0272], [0.25, 0.3485, 0.0672], [0.7725, 0.499, 0.0307], [0.1297, 0.6335, 0.0392], [0.894, 0.6846, 0.028], [0.4534, 0.8799, 0.0528], [0.7442, 0.911, 0.0287]]}]}, {"nom": "Fées et forêt enchantée", "col": "#3CA85A", "jeux": [{"num": 31, "titre": "La rivière des fées", "c": [[0.8346, 0.1463, 0.033], [0.5474, 0.3423, 0.066], [0.1165, 0.3658, 0.0466], [0.229, 0.4141, 0.0776], [0.3882, 0.519, 0.0408], [0.3144, 0.6018, 0.0311], [0.6211, 0.7053, 0.0369], [0.4503, 0.8986, 0.0543]]}, {"num": 32, "titre": "Le marché des fées", "c": [[0.2298, 0.1567, 0.0396], [0.778, 0.4658, 0.0357], [0.3276, 0.4893, 0.033], [0.4627, 0.5293, 0.0283], [0.2162, 0.6184, 0.04], [0.9542, 0.6853, 0.0276], [0.6343, 0.706, 0.0214], [0.7574, 0.7923, 0.0303], [0.0439, 0.8703, 0.0575]]}, {"num": 33, "titre": "L'école des fées", "c": [[0.8967, 0.2761, 0.0427], [0.349, 0.3471, 0.0547], [0.137, 0.3478, 0.0326], [0.0644, 0.6239, 0.0551], [0.9623, 0.6825, 0.0571], [0.3428, 0.7177, 0.0353], [0.4829, 0.7246, 0.0369], [0.4099, 0.9124, 0.0291], [0.4523, 0.8709, 0.0388]]}, {"num": 34, "titre": "La fête des lucioles", "c": [[0.2597, 0.1953, 0.0392], [0.2271, 0.3099, 0.0474], [0.0718, 0.677, 0.0454], [0.6669, 0.804, 0.0489], [0.2011, 0.8226, 0.033], [0.5532, 0.913, 0.0307], [0.8676, 0.6625, 0.0369], [0.9433, 0.7039, 0.0311], [0.9123, 0.5935, 0.0291]]}, {"num": 35, "titre": "Le goûter dans l'arbre", "c": [[0.8078, 0.1146, 0.0415], [0.1727, 0.1801, 0.059], [0.0656, 0.4969, 0.0644], [0.5691, 0.5038, 0.0431], [0.5182, 0.5183, 0.0497], [0.4115, 0.6715, 0.0555], [0.7985, 0.8785, 0.033], [0.3684, 0.9545, 0.0893], [0.6475, 0.9524, 0.0415]]}, {"num": 36, "titre": "La maison champignon", "c": [[0.9134, 0.4693, 0.12], [0.4864, 0.5928, 0.1522], [0.1025, 0.4168, 0.0384], [0.269, 0.4948, 0.0598], [0.7671, 0.5169, 0.059], [0.6304, 0.4955, 0.0283], [0.7155, 0.5003, 0.0248], [0.5186, 0.7198, 0.028], [0.1448, 0.9413, 0.0458]]}, {"num": 37, "titre": "L'hiver chez les fées", "c": [[0.6681, 0.354, 0.0334], [0.104, 0.4224, 0.0396], [0.6386, 0.5052, 0.0609], [0.2803, 0.4859, 0.0606], [0.5369, 0.5217, 0.0454], [0.9363, 0.5852, 0.054], [0.5078, 0.8109, 0.0314], [0.7174, 0.9137, 0.0481], [0.165, 0.0759, 0.0427], [0.2484, 0.5162, 0.0291]]}, {"num": 38, "titre": "L'atelier des baguettes", "c": [[0.5089, 0.1732, 0.0602], [0.0454, 0.1663, 0.0373], [0.6848, 0.323, 0.0443], [0.0423, 0.3658, 0.0524], [0.8117, 0.3506, 0.0435], [0.573, 0.4037, 0.038], [0.5707, 0.5825, 0.045], [0.6452, 0.8392, 0.0512], [0.7496, 0.9358, 0.0602], [0.4507, 0.9551, 0.0582]]}, {"num": 39, "titre": "Le jardin des fées", "c": [[0.8746, 0.2857, 0.059], [0.0788, 0.4783, 0.0563], [0.8082, 0.5169, 0.0528], [0.9573, 0.53, 0.0524], [0.6409, 0.5749, 0.0276], [0.5959, 0.6004, 0.0369], [0.0827, 0.6508, 0.0575], [0.5194, 0.7798, 0.066], [0.3016, 0.8516, 0.0753], [0.8144, 0.8668, 0.0501]]}, {"num": 40, "titre": "Le bal de la reine des fées", "c": [[0.3944, 0.7474, 0.0637], [0.5668, 0.3644, 0.0404], [0.8517, 0.3741, 0.045], [0.1704, 0.401, 0.0214], [0.6087, 0.5059, 0.0283], [0.8738, 0.6432, 0.0493], [0.0458, 0.7833, 0.0311], [0.8952, 0.8075, 0.0307], [0.7562, 0.8344, 0.0256], [0.7997, 0.4831, 0.0369], [0.8929, 0.9317, 0.0466]]}]}, {"nom": "Sirènes et royaume sous la mer", "col": "#1E9AD6", "jeux": [{"num": 41, "titre": "La maison de la sirène", "c": [[0.4561, 0.2719, 0.0675], [0.8261, 0.608, 0.0734], [0.7923, 0.3671, 0.0641], [0.6549, 0.5328, 0.0443], [0.2721, 0.548, 0.0656], [0.75, 0.8861, 0.0675], [0.0699, 0.697, 0.0505], [0.1553, 0.784, 0.0291], [0.1223, 0.8799, 0.0446]]}, {"num": 42, "titre": "Le jardin de corail", "c": [[0.3703, 0.2174, 0.066], [0.5501, 0.2395, 0.0606], [0.0889, 0.4286, 0.0749], [0.8556, 0.4382, 0.0509], [0.5101, 0.5556, 0.0668], [0.6254, 0.6653, 0.071], [0.38, 0.8585, 0.0182], [0.1708, 0.8709, 0.0446], [0.2764, 0.9041, 0.0427]]}, {"num": 43, "titre": "Le pique-nique sur la plage", "c": [[0.3746, 0.1905, 0.0384], [0.163, 0.2733, 0.0241], [0.328, 0.3506, 0.026], [0.7974, 0.6066, 0.0272], [0.1425, 0.6501, 0.033], [0.3408, 0.7322, 0.0644], [0.6828, 0.8578, 0.0497], [0.8311, 0.9193, 0.0543], [0.5776, 0.7095, 0.0291], [0.6386, 0.7177, 0.0388]]}, {"num": 44, "titre": "Le salon de coiffure", "c": [[0.5004, 0.2139, 0.0446], [0.8447, 0.2747, 0.0481], [0.1906, 0.5335, 0.0427], [0.0741, 0.6798, 0.0602], [0.1658, 0.7778, 0.0404], [0.7174, 0.9551, 0.0272], [0.6211, 0.3658, 0.0505], [0.5901, 0.4831, 0.0408], [0.8502, 0.7937, 0.0893], [0.2795, 0.3899, 0.0582]]}, {"num": 45, "titre": "L'école des poissons", "c": [[0.3602, 0.1608, 0.0481], [0.3199, 0.3147, 0.0439], [0.7484, 0.4134, 0.0322], [0.837, 0.4893, 0.0578], [0.4259, 0.5066, 0.0361], [0.5528, 0.579, 0.0582], [0.9301, 0.7481, 0.066], [0.2422, 0.8088, 0.0575], [0.7162, 0.911, 0.0672], [0.8727, 0.931, 0.0675]]}, {"num": 46, "titre": "La grande fête sous la mer", "c": [[0.4589, 0.2761, 0.0516], [0.6234, 0.3761, 0.0345], [0.2566, 0.3761, 0.0342], [0.6731, 0.4161, 0.038], [0.7768, 0.5921, 0.0435], [0.2395, 0.7702, 0.0326], [0.71, 0.8785, 0.0641], [0.4577, 0.9324, 0.0474], [0.92, 0.6073, 0.0582], [0.9394, 0.7764, 0.0427]]}, {"num": 47, "titre": "La course d'hippocampes", "c": [[0.2574, 0.4217, 0.0435], [0.7077, 0.1256, 0.0532], [0.0703, 0.2091, 0.0528], [0.3929, 0.4313, 0.0571], [0.7484, 0.539, 0.0621], [0.8195, 0.6494, 0.0314], [0.1382, 0.8737, 0.0776], [0.7535, 0.9179, 0.0955], [0.4103, 0.9344, 0.0501], [0.3269, 0.6832, 0.0291]]}, {"num": 48, "titre": "Le concert", "c": [[0.8238, 0.2926, 0.0924], [0.71, 0.6039, 0.0714], [0.7923, 0.6439, 0.0303], [0.3676, 0.8427, 0.0862], [0.7193, 0.8026, 0.0353], [0.3416, 0.383, 0.0582], [0.3513, 0.49, 0.0291], [0.2764, 0.5521, 0.0291], [0.2543, 0.6487, 0.0408], [0.7356, 0.5176, 0.0408]]}, {"num": 49, "titre": "La chasse au trésor", "c": [[0.6161, 0.8496, 0.071], [0.7508, 0.265, 0.2453], [0.059, 0.2388, 0.0652], [0.2345, 0.2609, 0.0516], [0.6444, 0.2905, 0.0369], [0.5144, 0.6211, 0.0609], [0.9255, 0.9179, 0.0443], [0.7415, 0.2464, 0.2407], [0.1339, 0.5038, 0.0912], [0.0524, 0.6798, 0.0291]]}, {"num": 50, "titre": "Le palais du roi de la mer", "c": [[0.7182, 0.3796, 0.066], [0.1708, 0.6763, 0.0932], [0.6134, 0.0966, 0.0427], [0.8075, 0.2484, 0.1126], [0.7104, 0.5673, 0.0272], [0.5823, 0.6915, 0.0349], [0.5862, 0.4141, 0.097], [0.3028, 0.2415, 0.0349], [0.2407, 0.8364, 0.0505], [0.4212, 0.3589, 0.0699]]}]}];
+const tous=[];D.forEach((c,ci)=>c.jeux.forEach(j=>{j.ci=ci;tous.push(j)}));
+const $=id=>document.getElementById(id);
+let st={};try{st=JSON.parse(localStorage.getItem('tld')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('tld',JSON.stringify(st))}catch(e){}};
+function voir(id){document.querySelectorAll('.ecran').forEach(e=>e.classList.toggle('on',e.id===id));window.scrollTo(0,0)}
+window.voir=voir;
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+$('fmdp').onsubmit=e=>{e.preventDefault();if(['princesse','princesses'].includes(norm($('rep').value))){st.ok=1;save();menu()}else $('err').textContent="Ce n'est pas ça. Demande à un adulte de t'aider !"};
+const arcs=['#FF4896','#FF961E','#F5B800','#3CC85A','#1EAAF0','#9650E6'];
+$('arc').innerHTML=[...'DIFFÉRENCES'].map((l,i)=>`<span style="color:${arcs[i%6]}">${l}</span>`).join('');
+function menu(){document.body.style.background='#F6EEFF';
+ $('chaps').innerHTML=D.map((c,i)=>{const f=c.jeux.filter(j=>(st.fini||{})[j.num]).length;return `<div class="chap" style="background:${c.col}" data-i="${i}"><img src="img/${c.jeux[c.jeux.length-1].num}a.jpg" alt=""><div><h2>${c.nom}</h2><div>${f} / ${c.jeux.length} jeux réussis</div></div></div>`}).join('');
+ document.querySelectorAll('.chap').forEach(el=>el.onclick=()=>liste(+el.dataset.i));voir('menu')}
+let chapCour=0;
+function liste(i){chapCour=i;const c=D[i];document.body.style.background=c.col;$('lt').textContent=c.nom;$('lt').style.color='#fff';
+ $('grille').innerHTML=c.jeux.map(j=>`<div class="vign" data-n="${j.num}"><img src="img/${j.num}a.jpg" alt="" loading="lazy">Jeu ${j.num}<br>${j.titre}<br><span class="ok">${(st.fini||{})[j.num]?'★ Réussi':j.c.length+' différences'}</span></div>`).join('');
+ document.querySelectorAll('.vign').forEach(el=>el.onclick=()=>jouer(+el.dataset.n));voir('liste')}
+let J=null,trouve=[];
+function jouer(n){J=tous.find(j=>j.num===n);trouve=[];document.body.style.background=D[J.ci].col;
+ $('ia').src=`img/${n}a.jpg`;$('ib').src=`img/${n}b.jpg`;$('nom').textContent=`Jeu ${n} – ${J.titre}`;
+ document.querySelectorAll('#za .past,#za .indice,#zb .past,#zb .indice').forEach(e=>e.remove());maj();$('bravo').classList.remove('on');voir('jeu')}
+function maj(){$('cpt').textContent=`${trouve.length} sur ${J.c.length}`}
+function rond(k,cls){const [x,y,r]=J.c[k];const d=document.createElement('div');d.className=cls;const w=Math.max(r*2*100,7);
+ Object.assign(d.style,{left:x*100+'%',top:y*100+'%',width:w+'%',aspectRatio:'1'});const d2=d.cloneNode();$('zb').appendChild(d);$('za').appendChild(d2);return {remove(){d.remove();d2.remove()}}}
+const touche=(e,img)=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!window._ac)window._ac=new A();window._ac.resume&&window._ac.resume()}catch(x){}const b=img.getBoundingClientRect();const px=(e.clientX-b.left)/b.width,py=(e.clientY-b.top)/b.height;
+ let best=-1,bd=9;J.c.forEach(([x,y,r],k)=>{if(trouve.includes(k))return;const d=Math.hypot(px-x,(py-y)*b.height/b.width);if(d<Math.max(r*1.15,0.045)&&d<bd){bd=d;best=k}});
+ if(best<0)return;trouve.push(best);rond(best,'past');maj();if(trouve.length<J.c.length)bip();
+ if(trouve.length===J.c.length){st.fini=st.fini||{};st.fini[J.num]=1;save();setTimeout(fete,500)}};
+$('zb').onclick=e=>touche(e,$('ib'));$('za').onclick=e=>touche(e,$('ia'));
+$('bind').onclick=()=>{const k=J.c.findIndex((_,i)=>!trouve.includes(i));if(k<0)return;const d=rond(k,'indice');setTimeout(()=>d.remove(),3200)};
+function musique(){if(st.muet)return;try{const A=window.AudioContext||window.webkitAudioContext;const ac=window._ac||(window._ac=new A());ac.resume&&ac.resume();
+ const notes=[[523,0],[659,.12],[784,.24],[1047,.36],[784,.6],[1047,.72],[1319,.84]];const t0=ac.currentTime+.05;
+ notes.forEach(([f,t],i)=>{['triangle','sine'].forEach((ty,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f*(k?2:1);
+ const d=i===notes.length-1?1.2:.3;g.gain.setValueAtTime(0,t0+t);g.gain.linearRampToValueAtTime(k?.05:.18,t0+t+.02);g.gain.exponentialRampToValueAtTime(.001,t0+t+d);
+ o.connect(g);g.connect(ac.destination);o.start(t0+t);o.stop(t0+t+d+.05)})})}catch(e){}}
+function bip(){if(st.muet)return;try{const ac=window._ac;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.linearRampToValueAtTime(1320,t+.08);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2)}catch(e){}}
+function majSon(){$('bson').textContent=st.muet?'🔇':'🔊'}
+$('bson').onclick=()=>{st.muet=!st.muet;save();majSon()};majSon();
+function fete(){$('bravo').classList.add('on');musique();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(let i=0;i<80;i++){const c=document.createElement('div');c.className='conf';Object.assign(c.style,{left:Math.random()*100+'vw',background:arcs[i%6],animationDuration:2+Math.random()*2+'s',animationDelay:Math.random()*.6+'s',borderRadius:i%2?'50%':'2px'});document.body.appendChild(c);setTimeout(()=>c.remove(),5000)}}
+const suiv=()=>{const i=tous.indexOf(J);jouer(tous[(i+1)%tous.length].num)};
+$('brej').onclick=$('b2rej').onclick=()=>jouer(J.num);
+$('bsuiv').onclick=$('b2suiv').onclick=suiv;
+$('retour').onclick=()=>liste(J.ci);
+if(st.ok)menu();else voir('mdp');
+}
+</script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>
