@@ -53,7 +53,7 @@ button:active{transform:translateY(2px);box-shadow:none}
 <section id="mdp" class="ecran">
  <h1>Trouve les différences<br>Le monde magique</h1>
  <div class="carte">
-  <p style="font-size:19px">Pour jouer, ouvre ton livre au <b>chapitre 1</b>.<br><b>Quel est le dernier mot de son titre&nbsp;?</b></p>
+  <p style="font-size:19px">Pour jouer, ouvre ton livre au <b>jeu 35</b>.<br><b>Quel est le dernier mot de son titre&nbsp;?</b></p>
   <form id="fmdp"><input id="rep" autocomplete="off" autocapitalize="off" placeholder="Écris le mot ici"><div class="err" id="err"></div><button>Jouer</button></form>
  </div>
 </section>
@@ -87,7 +87,7 @@ const save=()=>{try{localStorage.setItem('tld',JSON.stringify(st))}catch(e){}};
 function voir(id){document.querySelectorAll('.ecran').forEach(e=>e.classList.toggle('on',e.id===id));window.scrollTo(0,0)}
 window.voir=voir;
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-$('fmdp').onsubmit=e=>{e.preventDefault();if(['princesse','princesses'].includes(norm($('rep').value))){st.ok=1;save();menu()}else $('err').textContent="Ce n'est pas ça. Demande à un adulte de t'aider !"};
+$('fmdp').onsubmit=e=>{e.preventDefault();if(['arbre','arbres'].includes(norm($('rep').value))){st.ok=1;save();menu()}else $('err').textContent="Ce n'est pas ça. Demande à un adulte de t'aider !"};
 const arcs=['#FF4896','#FF961E','#F5B800','#3CC85A','#1EAAF0','#9650E6'];
 $('arc').innerHTML=[...'DIFFÉRENCES'].map((l,i)=>`<span style="color:${arcs[i%6]}">${l}</span>`).join('');
 function menu(){document.body.style.background='#F6EEFF';
