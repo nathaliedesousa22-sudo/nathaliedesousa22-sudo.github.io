@@ -87,7 +87,7 @@ const save=()=>{try{localStorage.setItem('tld',JSON.stringify(st))}catch(e){}};
 function voir(id){document.querySelectorAll('.ecran').forEach(e=>e.classList.toggle('on',e.id===id));window.scrollTo(0,0)}
 window.voir=voir;
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-$('fmdp').onsubmit=e=>{e.preventDefault();if(['arbre','arbres'].includes(norm($('rep').value))){st.ok=1;save();menu()}else $('err').textContent="Ce n'est pas ça. Demande à un adulte de t'aider !"};
+$('fmdp').onsubmit=e=>{e.preventDefault();if(['arbre','arbres'].includes(norm($('rep').value))){st.ok='arbre';save();menu()}else $('err').textContent="Ce n'est pas ça. Demande à un adulte de t'aider !"};
 const arcs=['#FF4896','#FF961E','#F5B800','#3CC85A','#1EAAF0','#9650E6'];
 $('arc').innerHTML=[...'DIFFÉRENCES'].map((l,i)=>`<span style="color:${arcs[i%6]}">${l}</span>`).join('');
 function menu(){document.body.style.background='#F6EEFF';
@@ -125,6 +125,6 @@ const suiv=()=>{const i=tous.indexOf(J);jouer(tous[(i+1)%tous.length].num)};
 $('brej').onclick=$('b2rej').onclick=()=>jouer(J.num);
 $('bsuiv').onclick=$('b2suiv').onclick=suiv;
 $('retour').onclick=()=>liste(J.ci);
-if(st.ok)menu();else voir('mdp');
+if(st.ok==='arbre')menu();else voir('mdp');
 }
 </script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script></body></html>
